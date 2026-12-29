@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function backend() {
-  const tabs = {}, cache = new Map();
+  const tabs = {}, cache = new Map(), props = new Map(), forms = {};
   const cell = v => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : typeof v === 'string' && v.startsWith('=') ? '#FORMULA!' : v);
   const mk = () => {
     const d = [];
@@ -25,6 +25,25 @@ export function backend() {
   const ctx = vm.createContext({
     console,
     SpreadsheetApp: { getActiveSpreadsheet: () => ss },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
+    // as strict as the real one: wrong kind of question or a missing required answer throws
+    FormApp: {
+      create: title => {
+        const id = 'form' + Object.keys(forms).length, items = [], f = forms[id] = { title, items, responses: [], down: false };
+        const item = kind => {
+          const it = { kind, setTitle: t => (it.title = t, it), setRequired: r => (it.required = r, it), setChoiceValues: c => (it.choices = c, it), setBounds: (a, b) => (it.bounds = [a, b], it), setLabels: () => it };
+          for (const k of ['MultipleChoice', 'Scale', 'ParagraphText', 'Text']) it[`as${k}Item`] = () => { if (k !== kind) throw new Error('Wrong item type'); return it; };
+          it.createResponse = v => { if (it.choices && !it.choices.includes(v)) throw new Error('Not a choice'); if (it.bounds && typeof v !== 'number') throw new Error('Not a number'); return [it.title, v]; };
+          items.push(it); return it;
+        };
+        return Object.assign(f, {
+          addMultipleChoiceItem: () => item('MultipleChoice'), addScaleItem: () => item('Scale'), addParagraphTextItem: () => item('ParagraphText'), addTextItem: () => item('Text'),
+          setPublished() {}, getId: () => id, getEditUrl: () => `https://forms/${id}/edit`, getPublishedUrl: () => `https://forms/${id}`, getItems: () => items,
+          createResponse: () => { const a = []; const r = { withItemResponse: x => (a.push(x), r), submit: () => { for (const i of items) if (i.required && !a.some(x => x[0] === i.title)) throw new Error('Missing ' + i.title); f.responses.push(Object.fromEntries(a)); } }; return r; },
+        });
+      },
+      openById: id => { if (!forms[id] || forms[id].down) throw new Error('No such form'); return forms[id]; },
+    },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: k => { const h = cache.get(k); return h && h[1] > Date.now() ? h[0] : null; }, put: (k, v, s) => cache.set(k, [v, Date.now() + s * 1000]) }) },
     Utilities: {
@@ -37,7 +56,7 @@ export function backend() {
   vm.runInContext(fs.readFileSync(path.join(root, 'backend/Code.gs'), 'utf8'), ctx);
   ctx.setup();
   return {
-    tabs, cache,
+    tabs, cache, forms, setup: ctx.setup,
     get: q => ctx.doGet({ parameter: q }).s,
     post: body => ctx.doPost({ postData: { contents: body } }).s,
   };

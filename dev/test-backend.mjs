@@ -53,6 +53,20 @@ t('forms validate and save', () => {
   assert.ok(!send('pledge', { habit: 'x' }).ok); assert.ok(send('pledge', { habit: 'sleep' }).ok);
   assert.equal(feed().pledges.sleep, 1);
 });
+t('what the site sends also lands in Google Forms, and running setup twice adds nothing', () => {
+  api.setup(); const [p, f, m] = Object.values(api.forms); assert.equal(Object.keys(api.forms).length, 3);
+  assert.equal(api.tabs['Google Forms'].d.length, 4);
+  send('pledge', { habit: 'food' }); send('feedback', { rating: 5, stayed: '', change: 'no' });
+  send('message', { reason: 'Show the film', name: 'Ana', email: 'ana@school.edu', message: 'Can we show this at school?' });
+  assert.deepEqual(p.responses, [{ Habit: 'food' }]);
+  assert.deepEqual(f.responses, [{ 'How much did the film move you?': 5, 'Will you change a habit because of it?': 'no' }]);
+  assert.equal(m.responses[0].Email, 'ana@school.edu');
+});
+t('a broken Google Form never loses an answer', () => {
+  Object.values(api.forms).forEach(f => { f.down = true; });
+  const log = console.error; console.error = () => {}; assert.ok(send('feedback', { rating: 3 }).ok); console.error = log;
+  assert.equal(api.tabs.Feedback.d.length, 2);
+});
 t('bots, repeats, bad input and floods are refused', () => {
   assert.ok(send('post', { topic: 'film', text: 'hi there', website: 'x' }).ok); assert.equal(feed().threads.length, 0);
   mk('same'); assert.ok(!mk('same').ok); assert.ok(!send('post', { topic: 'nope', text: 'hi there' }).ok);

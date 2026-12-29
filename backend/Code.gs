@@ -1,13 +1,14 @@
 /**
  * "For the memories that matter" backend. Google Apps Script web app on one Google Sheet.
  *
- * Tabs it creates: Posts (forum threads and replies), Pledges, Feedback, Messages, Blocked words.
+ * Tabs it creates: Posts (forum threads and replies), Pledges, Feedback, Messages, Blocked words, Google Forms.
+ * It also creates three Google Forms. What people send on the site shows up there too, with Google's charts.
  * To hide a forum post: change its Status cell from LIVE to HIDDEN.
  * To approve a held post: change REVIEW to LIVE.
  * Setup steps: backend/SETUP.md
  */
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var APPROVE_FIRST = false;   // true = every forum post waits for you to set it LIVE
 var REPORTS_TO_HIDE = 3;     // this many different people reporting a post sends it to REVIEW
 var FEED_THREADS = 200;
@@ -17,7 +18,14 @@ var TABS = {
   Pledges: ['At', 'Habit', 'Name', 'Plan'],
   Feedback: ['At', 'Rating', 'Stayed with me', 'Will change something'],
   Messages: ['At', 'Reason', 'Name', 'Email', 'Message'],
-  'Blocked words': ['Word']
+  'Blocked words': ['Word'],
+  'Google Forms': ['Form', 'See the answers', 'Link to share']
+};
+// The same questions as the site. The order matches the order of the answers in the matching handler.
+var FORMS = {
+  Pledges: ['Pick one habit for a week', [['Habit', 'choice', ['sleep', 'food', 'movement', 'mind', 'mood'], true], ['First name', 'line'], ['When will you do it?', 'line']]],
+  Feedback: ['What did the film leave you with?', [['How much did the film move you?', 'scale', [1, 5], true], ['Which moment stayed with you?', 'text'], ['Will you change a habit because of it?', 'choice', ['yes', 'no']]]],
+  Messages: ['Write to the film team', [['I want to', 'line'], ['Name', 'line', null, true], ['Email', 'line', null, true], ['Message', 'text', null, true]]]
 };
 var TOPICS = ['memories', 'questions', 'habits', 'film'];
 var HABITS = ['sleep', 'food', 'movement', 'mind', 'mood'];
@@ -34,6 +42,36 @@ function setup() {
     sh.setFrozenRows(1);
     if (name === 'Blocked words') STARTER_BLOCKED.forEach(function (w) { sh.appendRow([w]); });
   });
+  var saved = PropertiesService.getScriptProperties();
+  Object.keys(FORMS).forEach(function (name) {
+    if (saved.getProperty('form ' + name)) return;
+    var form = FormApp.create(FORMS[name][0]);
+    FORMS[name][1].forEach(function (q) {
+      var item = q[1] === 'choice' ? form.addMultipleChoiceItem().setChoiceValues(q[2])
+        : q[1] === 'scale' ? form.addScaleItem().setBounds(q[2][0], q[2][1]).setLabels('Not much', 'A lot')
+        : q[1] === 'text' ? form.addParagraphTextItem() : form.addTextItem();
+      item.setTitle(q[0]).setRequired(!!q[3]);
+    });
+    if (form.setPublished) form.setPublished(true);
+    saved.setProperty('form ' + name, form.getId());
+    add('Google Forms', [name, form.getEditUrl() + '#responses', form.getPublishedUrl()]);
+  });
+}
+
+/** Saves to the Sheet first. If Google Forms has a problem, the answer is still in the Sheet. */
+function save(name, answers) {
+  add(name, [new Date().toISOString()].concat(answers));
+  try {
+    var form = FormApp.openById(PropertiesService.getScriptProperties().getProperty('form ' + name));
+    var items = form.getItems(), res = form.createResponse();
+    FORMS[name][1].forEach(function (q, i) {
+      if (answers[i] === '') return;
+      var it = items[i];
+      it = q[1] === 'choice' ? it.asMultipleChoiceItem() : q[1] === 'scale' ? it.asScaleItem() : q[1] === 'text' ? it.asParagraphTextItem() : it.asTextItem();
+      res.withItemResponse(it.createResponse(answers[i]));
+    });
+    res.submit();
+  } catch (err) { console.error('Saved to the Sheet, not to Google Forms: ' + err); }
 }
 
 function doGet(e) {
@@ -142,14 +180,14 @@ function remove(b) {
 
 function pledge(b) {
   if (HABITS.indexOf(b.habit) < 0) return no('Pick a habit first.');
-  add('Pledges', [new Date().toISOString(), b.habit, clean(b.name, 40), clean(b.plan, 200)]);
+  save('Pledges', [b.habit, clean(b.name, 40), clean(b.plan, 200)]);
   return { ok: true };
 }
 
 function feedback(b) {
   var rating = Number(b.rating);
   if (!(rating >= 1 && rating <= 5 && rating % 1 === 0)) return no('Pick a number from 1 to 5.');
-  add('Feedback', [new Date().toISOString(), rating, clean(b.stayed, 1000, true), b.change === 'yes' ? 'yes' : b.change === 'no' ? 'no' : '']);
+  save('Feedback', [rating, clean(b.stayed, 1000, true), b.change === 'yes' ? 'yes' : b.change === 'no' ? 'no' : '']);
   return { ok: true };
 }
 
@@ -158,7 +196,7 @@ function message(b) {
   if (!name) return no('Add your name.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return no('Check the email address.');
   if (text.length < 10) return no('Write a little more so we know how to help.');
-  add('Messages', [new Date().toISOString(), clean(b.reason, 40), name, email, text]);
+  save('Messages', [clean(b.reason, 40), name, email, text]);
   return { ok: true };
 }
 

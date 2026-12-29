@@ -2,6 +2,7 @@
 
 - `docs/` is the site (plain HTML, CSS and JS, ready for GitHub Pages).
 - `docs/config.js` holds the backend address and the crew credits.
+- `docs/news.js` is the weekly brain news. Add a story at the top of the list.
 - `backend/Code.gs` is the forum and forms backend. Set it up with `backend/SETUP.md`.
 - `node dev/server.mjs` previews everything at http://localhost:8274, forum included. Preview posts are not saved.
 - `node dev/test-backend.mjs` tests the backend.
