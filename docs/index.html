@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For the memories that matter</title>
+<meta name="description" content="A 30 second student film about Alzheimer's and why brain health starts young. Watch it, see how it was made, and join the forum.">
+<meta property="og:title" content="For the memories that matter">
+<meta property="og:description" content="A 30 second student film about Alzheimer's and why brain health starts young.">
+<meta property="og:image" content="https://advaycode.github.io/for-the-memories/media/memories.jpg">
+<meta name="theme-color" content="#fdfcff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1ebfd'/%3E%3Crect x='7' y='8' width='18' height='16' fill='%235a2bb5' transform='rotate(-8 16 16)'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/atkinson-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="mark" href="#top">For the memories</a>
+  <nav aria-label="Sections">
+    <a href="#why">Why now</a>
+    <a href="#habits">Habits</a>
+    <a href="#making" class="keep">Making of</a>
+    <a href="#forum" class="keep">Forum</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero white" id="top">
+  <div class="hero-text">
+    <h1>For the memories that matter</h1>
+    <p>A 30 second film about Alzheimer's, and why looking after your brain starts now.</p>
+    <div class="row"><a class="btn" href="#film">Watch the film</a><a class="btn quiet" href="#forum">Join the forum</a></div>
+  </div>
+  <div class="hero-pic"><img src="media/wall.jpg" width="640" height="1010" fetchpriority="high" alt="Family photos taped edge to edge across a white bedroom wall."></div>
+</section>
+
+<section class="film white" id="film">
+  <h2 class="sr">The film</h2>
+  <video id="player" controls playsinline preload="none" poster="media/print.jpg"><source src="media/film.mp4" type="video/mp4"></video>
+  <div class="film-under">
+    <div class="script">
+      <h3>The words of the film</h3>
+      <p>[A news report plays on a laptop: young people diagnosed with dementia.]</p>
+      <p>Every memory you hold dear.<br>Every face.<br>Every moment that made you who you are<br>is at risk.</p>
+      <p>Not from age, but from the things you do every single day, until the people you love start to disappear.</p>
+      <p class="fine"><strong>A note on that line about age.</strong> Age is still the biggest known risk factor for Alzheimer's.<sup><a href="#s1" aria-label="Source 1">1</a></sup> The film is about the part you can change.</p>
+    </div>
+    <form class="feedback" id="feedback" novalidate>
+      <h3>What did it leave you with?</h3>
+      <fieldset class="scale">
+        <legend>How much did the film move you?</legend>
+        <div>
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div>
+        <p class="ends"><span>Not much</span><span>A lot</span></p>
+      </fieldset>
+      <label for="fb-stayed">Which moment stayed with you? <i>Optional</i></label>
+      <textarea id="fb-stayed" name="stayed" rows="3" maxlength="1000"></textarea>
+      <fieldset class="yesno">
+        <legend>Will you change a habit because of it? <i>Optional</i></legend>
+        <label><input type="radio" name="change" value="yes"><span>Yes</span></label>
+        <label><input type="radio" name="change" value="no"><span>Not yet</span></label>
+      </fieldset>
+      <button class="btn" type="submit">Send feedback</button>
+      <p class="say" role="status"></p>
+      <p class="fine">Only the film team reads this. No name needed.</p>
+    </form>
+  </div>
+</section>
+
+<section class="why white" id="why">
+  <h2>It starts years before anyone forgets.</h2>
+  <p class="lead">The brain changes behind Alzheimer's can be there up to 20 years before anyone notices a problem with memory.<sup><a href="#s1" aria-label="Source 1">1</a></sup> That is why our film about an old-age disease stars a teenager.</p>
+
+  <div class="life">
+    <label for="life-age">If memory problems began at age <output id="life-out" for="life-age">70</output></label>
+    <input id="life-age" type="range" min="60" max="80" value="70">
+    <div class="bar" aria-hidden="true">
+      <span class="z z1"><b>Your habits already count</b></span>
+      <span class="z z2"><b>Silent changes</b></span>
+      <span class="z z3"><b>Symptoms</b></span>
+    </div>
+    <div class="ticks" aria-hidden="true"><span>Age 15</span><span id="life-start">50</span><span id="life-sym">70</span></div>
+    <p id="life-say">Changes could have started around age 50.</p>
+  </div>
+
+  <div class="about">
+    <div>
+      <h3>About the PSA</h3>
+      <p>We are high school students, and we made this public service announcement for people our own age. In it, one person's habits pull the photos off his bedroom wall. Then he starts putting them back.</p>
+      <p>The film points to <a href="https://wearehfc.org/">HFC (Hilarity for Charity)</a>, which supports families facing Alzheimer's and teaches brain health.</p>
+    </div>
+    <div>
+      <h3>What the science says</h3>
+      <p>About 45% of dementia cases could be prevented or delayed by dealing with 14 risk factors across a lifetime. Smoking, inactivity, heavy drinking and social isolation are all on the list.<sup><a href="#s2" aria-label="Source 2">2</a></sup></p>
+      <p>That figure describes whole populations. Good habits lower risk, but they cannot promise that one person will avoid dementia, and nobody who has it is to blame.</p>
+    </div>
+  </div>
+</section>
+
+<div class="dawn"><img src="media/hug.jpg" width="1600" height="808" loading="lazy" alt="Two friends clasp hands at a front door in low golden sunlight."></div>
+
+<section class="habits lav" id="habits">
+  <h2>Pick one habit. Keep it for a week.</h2>
+  <form id="pledge" novalidate>
+    <fieldset>
+      <legend class="sr">Choose a habit</legend>
+      <div class="picks">
+        <label><input type="radio" name="habit" value="sleep"><span><b>Sleep</b>Ages 13 to 17 need 8 to 10 hours a night. Charge your phone across the room.<em data-count="sleep"></em></span></label>
+        <label><input type="radio" name="habit" value="food"><span><b>Food</b>Add leafy greens or berries to one meal a day.<em data-count="food"></em></span></label>
+        <label><input type="radio" name="habit" value="movement"><span><b>Movement</b>Ages 6 to 17 need 60 active minutes a day. A fast walk counts.<em data-count="movement"></em></span></label>
+        <label><input type="radio" name="habit" value="mind"><span><b>A busy mind</b>Practice something you are still bad at: a song, a language, a game.<em data-count="mind"></em></span></label>
+        <label><input type="radio" name="habit" value="mood"><span><b>Your people</b>See or call someone you love every day, and tell them how you really are.<em data-count="mood"></em></span></label>
+      </div>
+    </fieldset>
+    <div class="pledge-end">
+      <div><label for="pl-name">First name <i>Optional</i></label><input id="pl-name" name="name" maxlength="40" autocomplete="given-name"></div>
+      <div><label for="pl-plan">When will you do it? <i>Optional</i></label><input id="pl-plan" name="plan" maxlength="200"></div>
+      <button class="btn" type="submit">Start my week</button>
+    </div>
+    <p class="say" role="status"></p>
+  </form>
+  <p class="fine">The five areas follow HFC's brain health habits. Sleep and activity targets are from the CDC.<sup><a href="#s3" aria-label="Sources 3 and 4">3, 4</a></sup> This is general information, not medical advice.</p>
+</section>
+
+<section class="making white" id="making">
+  <h2>How we made 30 seconds</h2>
+
+  <figure class="wall">
+    <img src="media/building-the-wall.jpg" width="960" height="1280" loading="lazy" alt="A bedroom wall covered in printed photographs. A stepladder stands on the left and a teammate sits on the right holding a strip of white tape.">
+    <figcaption>
+      <h3>The wall is real</h3>
+      <p>We printed family photos and taped them up by hand, one at a time. There are about 145 prints in this picture, from the beach to the Bean in Chicago.</p>
+      <p>We wanted real memories up there. A wall of stock photos would not have been worth losing.</p>
+    </figcaption>
+  </figure>
+
+  <div class="compare">
+    <h3>The same scene, before and after the edit</h3>
+    <p>He drinks alone under what is left of the wall. In the edit we bent the frame like a fisheye lens and split the colors at its edges, so the room feels as unsteady as he does. Drag to compare.</p>
+    <div class="ba">
+      <img src="media/final.jpg" width="1600" height="808" loading="lazy" alt="Finished shot: the wall curves around him and the edges smear into red and cyan.">
+      <img class="top" src="media/raw.jpg" width="1600" height="808" loading="lazy" alt="Before the effect: a straight view of him sitting below the photo wall.">
+      <input type="range" min="0" max="100" value="50" aria-label="Compare the shot before and after the edit">
+    </div>
+    <p class="ends"><span>Before</span><span>In the film</span></p>
+  </div>
+
+  <div class="reel-head"><h3>Shot by shot</h3><div class="arrows"><button type="button" data-go="-1">Previous</button><button type="button" data-go="1">Next</button></div></div>
+  <ol class="reel" tabindex="0" aria-label="Shots from the film">
+    <li><img src="media/hero.jpg" width="1600" height="808" loading="lazy" alt="Close view along the photo wall."><h4>Open on what he has</h4><p>The first move travels along the wall, so you meet the memories before you meet him.</p></li>
+    <li><img src="media/eat.jpg" width="1600" height="808" loading="lazy" alt="He eats fast food at a desk in front of the wall."><h4>Every habit costs a photo</h4><p>Fast food, a phone in bed, smoking, drinking. Each has its own setup, and prints fall while he carries on.</p></li>
+    <li><img src="media/phone.jpg" width="1600" height="808" loading="lazy" alt="Seen from above, he lies in bed lit by his phone."><h4>About 20 cuts in 4 seconds</h4><p>We filmed the bed from above, then cut between him and the wall faster and faster. A whole night goes by on his phone.</p></li>
+    <li><img src="media/cigarette.jpg" width="1600" height="808" loading="lazy" alt="A cigarette lies on a concrete path."><h4>The turn</h4><p>A shoe comes down on a cigarette, filmed from the ground. After this the green shadows are gone and the sun is up.</p></li>
+    <li><img src="media/print.jpg" width="1600" height="808" loading="lazy" alt="Hands hold a printed photo of the two friends hugging."><h4>The hug becomes a print</h4><p>The hug you just watched is the photo in his hands. It goes on the wall as a new memory.</p></li>
+  </ol>
+
+  <div class="plan">
+    <h3>The work before the camera</h3>
+    <p>We wrote a shot guide with a floor plan, lighting notes and three ways to make a photo fall: pull it with clear thread, stick it on so lightly that a tap drops it, or add the fall in the edit. We also built rough versions of the opening on a computer to test the order and timing. The cut on this page is version 8.</p>
+    <p><a class="ask" href="#forum" data-topic="film">Ask the crew a question</a></p>
+  </div>
+  <div class="crew" id="crew" hidden><h3>Crew</h3><ul></ul></div>
+</section>
+
+<section class="forum lav" id="forum">
+  <h2>Put something back on the wall</h2>
+  <p class="lead">Share a memory, ask a question or answer someone else's. You don't need an account, and everyone who visits can read what you post.</p>
+
+  <div class="forum-grid">
+    <form id="compose" novalidate>
+      <fieldset class="topics">
+        <legend>What is it about?</legend>
+        <label><input type="radio" name="topic" value="memories" checked><span>A memory</span></label>
+        <label><input type="radio" name="topic" value="questions"><span>A question</span></label>
+        <label><input type="radio" name="topic" value="habits"><span>Habits</span></label>
+        <label><input type="radio" name="topic" value="film"><span>The film</span></label>
+      </fieldset>
+      <label for="c-text">Your post</label>
+      <p id="c-hint">Who would you never want to forget?</p>
+      <textarea id="c-text" name="text" rows="5" maxlength="1200" aria-describedby="c-hint"></textarea>
+      <label for="c-name">First name or nickname <i>Optional</i></label>
+      <input id="c-name" name="name" maxlength="40" autocomplete="off">
+      <div class="trap" aria-hidden="true"><label for="c-web">Leave this empty</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit">Post it</button>
+      <p class="say" role="status"></p>
+      <p class="fine">Be kind. Leave out full names, schools and contact details. Posts with links wait for the team to check them.</p>
+    </form>
+
+    <div class="board">
+      <div class="tools">
+        <div class="filters" role="group" aria-label="Show topic">
+          <button type="button" data-f="" aria-pressed="true">All</button>
+          <button type="button" data-f="memories" aria-pressed="false">Memories</button>
+          <button type="button" data-f="questions" aria-pressed="false">Questions</button>
+          <button type="button" data-f="habits" aria-pressed="false">Habits</button>
+          <button type="button" data-f="film" aria-pressed="false">The film</button>
+        </div>
+        <div class="find">
+          <div><label class="sr" for="q">Search posts</label><input id="q" type="search" placeholder="Search posts"></div>
+          <div><label class="sr" for="sort">Sort posts</label>
+          <select id="sort"><option value="new">Newest</option><option value="hearts">Most hearts</option><option value="talk">Most replies</option></select></div>
+        </div>
+      </div>
+      <p class="state" id="state" role="status">Loading posts</p>
+      <ol class="threads" id="threads"></ol>
+      <button class="btn quiet more" id="more" type="button" hidden>Show more posts</button>
+    </div>
+  </div>
+</section>
+
+<section class="contact white" id="contact">
+  <div class="contact-pic"><img src="media/memories.jpg" width="1920" height="790" loading="lazy" alt="The last frame of the film. Photos on a sunlit wall spell MEMORIES, under the title For The Memories That Matter."></div>
+  <div class="contact-body">
+    <div>
+      <h2>Show it at your school</h2>
+      <p>Want to play the film in class, at a club meeting or at an event? Have a correction or an idea? Write to us.</p>
+      <p class="help"><strong>Need to talk to someone about dementia?</strong> The Alzheimer's Association Helpline is free and open all day, every day: <a href="tel:18002723900">800-272-3900</a>. In a crisis in the US, call or text <a href="tel:988">988</a>.</p>
+    </div>
+    <form id="message" novalidate>
+      <label for="m-reason">I want to</label>
+      <select id="m-reason" name="reason"><option>Show the film</option><option>Share a correction</option><option>Work with the team</option><option>Ask something else</option></select>
+      <div class="two">
+        <div><label for="m-name">Name</label><input id="m-name" name="name" maxlength="80" autocomplete="name"></div>
+        <div><label for="m-email">Email</label><input id="m-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+      </div>
+      <label for="m-text">Message</label>
+      <textarea id="m-text" name="message" rows="5" maxlength="2000"></textarea>
+      <div class="trap" aria-hidden="true"><label for="m-web">Leave this empty</label><input id="m-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit">Send message</button>
+      <p class="say" role="status"></p>
+      <p class="fine">Only the film team sees this. We use your email to reply and for nothing else.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="lav">
+  <h2>Sources</h2>
+  <ol>
+    <li id="s1"><a href="https://www.alz.org/alzheimers-dementia/what-is-alzheimers">Alzheimer's Association, What is Alzheimer's disease?</a> Early brain changes, and age as a risk factor.</li>
+    <li id="s2"><a href="https://www.alzint.org/news-events/news/lancet-commission-identifies-two-new-risk-factors-for-dementia-and-suggests-45-of-cases-could-be-delayed-or-reduced/">Alzheimer's Disease International on the 2024 Lancet Commission</a>, for the 45% estimate, and <a href="https://www.eurekalert.org/news-releases/1052982">its limits</a>.</li>
+    <li id="s3"><a href="https://www.cdc.gov/sleep/about/index.html">CDC, About sleep</a></li>
+    <li id="s4"><a href="https://www.cdc.gov/physical-activity-basics/guidelines/children.html">CDC, Physical activity for ages 6 to 17</a></li>
+    <li><a href="https://wearehfc.org/brainhealth/">HFC, 5 brain health habits</a></li>
+  </ol>
+  <p>Made by students. This site is not run by HFC.</p>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
