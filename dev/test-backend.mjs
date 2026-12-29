@@ -62,6 +62,14 @@ t('what the site sends also lands in Google Forms, and running setup twice adds 
   assert.deepEqual(f.responses, [{ 'How much did the film move you?': 5, 'Will you change a habit because of it?': 'no' }]);
   assert.equal(m.responses[0].Email, 'ana@school.edu');
 });
+t('text that looks like a number or a date stays text', () => {
+  for (const text of ['528688', '1/2', '1234e567']) {
+    const p = send('post', { topic: 'questions', name: '007', text }); assert.ok(p.ok, p.error);
+    const row = api.tabs.Posts.d.at(-1); assert.equal(row[6], text); assert.equal(row[5], '007');
+    row[0] = 52868855; // an id the Sheet turned into a number before 1.1.1
+    assert.ok(send('heart', { id: '52868855' }).ok); assert.ok(send('remove', { id: 52868855, key: p.key }).ok);
+  }
+});
 t('a broken Google Form never loses an answer', () => {
   Object.values(api.forms).forEach(f => { f.down = true; });
   const log = console.error; console.error = () => {}; assert.ok(send('feedback', { rating: 3 }).ok); console.error = log;

@@ -11,7 +11,13 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function backend() {
   const tabs = {}, cache = new Map(), props = new Map(), forms = {};
-  const cell = v => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : typeof v === 'string' && v.startsWith('=') ? '#FORMULA!' : v);
+  const cell = v => {   // like the real Sheet: a leading ' means text, anything else that looks like a number or a date is converted
+    if (typeof v !== 'string') return v;
+    if (v[0] === "'") return v.slice(1);
+    if (v[0] === '=') return '#FORMULA!';
+    if (/^\s*[+-]?\d+(\.\d+)?(e[+-]?\d+)?\s*$/i.test(v)) return Number(v);
+    return /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(v) ? new Date(v) : v;
+  };
   const mk = () => {
     const d = [];
     return {

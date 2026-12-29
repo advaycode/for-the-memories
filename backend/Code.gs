@@ -8,7 +8,7 @@
  * Setup steps: backend/SETUP.md
  */
 
-var VERSION = '1.1.0';
+var VERSION = '1.1.1';
 var APPROVE_FIRST = false;   // true = every forum post waits for you to set it LIVE
 var REPORTS_TO_HIDE = 3;     // this many different people reporting a post sends it to REVIEW
 var FEED_THREADS = 200;
@@ -235,7 +235,7 @@ function rows(name) {
   var v = sheet(name).getDataRange().getValues(), head = v.shift();
   return v.map(function (line, i) {
     var o = { _row: i + 2 };
-    head.forEach(function (h, j) { o[h] = line[j] instanceof Date ? line[j].toISOString() : typeof line[j] === 'number' ? line[j] : String(line[j]); });
+    head.forEach(function (h, j) { o[h] = h === 'Hearts' || h === 'Reports' ? Number(line[j]) || 0 : line[j] instanceof Date ? line[j].toISOString() : String(line[j]); });
     return o;
   });
 }
@@ -247,8 +247,8 @@ function change(id, fn) {
   if (res.ok) sheet('Posts').getRange(r._row, 1, 1, TABS.Posts.length).setValues([TABS.Posts.map(function (h) { return safe(r[h]); })]);
   return res;
 }
-/** Text that starts like a formula is stored as text, so a post can never run in the Sheet. */
-function safe(v) { return typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v; }
+/** Every string is stored as plain text, so the Sheet never runs it as a formula or turns it into a number or a date. */
+function safe(v) { return typeof v === 'string' && v ? "'" + v : v; }
 function clean(s, max, lines) {
   s = String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '');
   s = lines ? s.replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
