@@ -74,6 +74,8 @@ const HINT = {
 const PAGE = 12;
 const view = { topic: '', q: '', sort: 'new', n: PAGE };
 let threads = [], loaded = false, fresh = '';
+// each note takes as many rows as it is tall, so the wall has no holes and reads left to right
+const grow = new ResizeObserver(es => es.forEach(({ target: li }) => { li.style.gridRowEnd = `span ${Math.ceil((li.offsetHeight + 40) / 6)}`; }));
 const compose = $('#compose'), box = $('#threads'), state = $('#state');
 
 function ago(iso) {
@@ -160,8 +162,13 @@ function draw() {
   const hit = t => !q || (t.name + ' ' + t.text + ' ' + t.replies.map(r => r.name + ' ' + r.text).join(' ')).toLowerCase().includes(q);
   const list = threads.filter(t => (!view.topic || t.topic === view.topic) && hit(t));
   list.sort((a, b) => (view.sort === 'hearts' && b.hearts - a.hearts) || (view.sort === 'talk' && b.replies.length - a.replies.length) || (a.at < b.at ? 1 : -1));
+  grow.disconnect();
   box.replaceChildren(...list.slice(0, view.n).map(t => {
     const li = el('li', { className: 'post' + (t.id === fresh ? ' fresh' : '') }, postNode(t, true));
+    // short posts are written big, long ones small, like people do on paper
+    li.dataset.size = t.text.length < 60 ? 'l' : t.text.length < 180 ? 'm' : 's';
+    li.style.setProperty('--tilt', `${([...String(t.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 7 - 3) * .45}deg`);
+    grow.observe(li);
     li.append(el('div', { className: 'replies' }, ...t.replies.map(r => postNode(r, false))));
     return li;
   }));
@@ -175,7 +182,7 @@ async function load() {
   if (!API) { state.textContent = 'The forum opens soon.'; return; }
   const r = await call();
   if (!r.ok) {
-    if (!loaded) state.replaceChildren('Posts could not load. ', el('button', { className: 'btn quiet', type: 'button', textContent: 'Try again', onclick: () => { state.textContent = 'Loading posts'; load(); } }));
+    if (!loaded) state.replaceChildren('Posts could not load. ', el('button', { className: 'btn card', type: 'button', textContent: 'Try again', onclick: () => { state.textContent = 'Loading posts'; load(); } }));
     return;
   }
   const was = JSON.stringify(threads);
@@ -210,8 +217,8 @@ const life = $('#life-age');
 life.oninput = () => {
   const a = +life.value;
   $('.life').style.setProperty('--cols', `${a - 35}fr 20fr ${100 - a}fr`);
-  $('#life-out').textContent = $('#life-sym').textContent = a; $('#life-start').textContent = a - 20;
-  $('#life-say').textContent = `Changes could have started around age ${a - 20}.`;
+  $('#life-out').textContent = a; $('#life-start').textContent = a - 20;
+  $('#life-say').textContent = `Memory problems at ${a}: changes could have started around age ${a - 20}.`;
 };
 life.oninput();
 
@@ -223,6 +230,77 @@ $$('[data-go]').forEach(b => { b.onclick = () => step(+b.dataset.go); });
 reel.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } };
 
 if (window.SITE.crew.length) { $('#crew ul').append(...window.SITE.crew.map(c => el('li', { textContent: c }))); $('#crew').hidden = false; }
+
+/* ---------- the wall at the top: every habit costs photos, then they go back up ---------- */
+const photos = $('#photos'), shots = $$('.shots .print'), steps = $$('.step');
+{
+  const kind = 'lllpllpplslplllspslpp', order = [0, 4, 7, 13, 9, 1, 19, 5, 3, 10, 14, 20, 8, 16, 11, 17, 18, 12, 6, 15];
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;   // same wall on every visit
+  // where photos hang, in % of the stage. The left stays free for words.
+  const spots = [];
+  if (matchMedia('(max-width: 48rem), (max-aspect-ratio: 1)').matches) {
+    for (let y = 12; y < 50; y += 10) for (let x = 8; x < 100; x += 17) spots.push([x, y]);
+  } else {
+    for (let y = 13; y < 92; y += 15) for (let x = 56; x < 104; x += 8.2) spots.push([x, y]);
+    for (let x = 4; x < 53; x += 8.4) spots.push([x, 15]);
+  }
+  spots.forEach(([x, y], i) => {
+    const k = order[i % order.length], n = el('i', { className: 'photo ' + kind[k] });
+    n.dataset.goes = rnd() < .22 ? 9 : 1 + Math.floor(rnd() * 3);
+    const px = x + (rnd() - .5) * 4, py = y + (rnd() - .5) * 6, land = 97 + rnd() * 5;
+    n.style.cssText = `left:${px}%;top:${py}%;--c:${k % 7};--r:${Math.floor(k / 7)};--t:${((rnd() - .5) * 13).toFixed(1)}deg;--fall:${(land - py).toFixed(1)}svh;--dx:${((rnd() - .5) * 16).toFixed(1)}vw;--ft:${((rnd() - .5) * 150).toFixed(0)}deg;--late:${(rnd() * .5).toFixed(2)}s`;
+    photos.append(n);
+  });
+}
+let at = 0;
+function go(to) {
+  if (to === at) return;
+  const from = at, d = to > from ? 1 : -1; at = to;
+  steps.forEach((n, i) => { n.classList.toggle('on', i === to); n.inert = i !== to; });
+  const down = to < 4 ? to : to === 4 ? 2 : 0;
+  $$('.photo', photos).forEach(n => n.classList.toggle('down', +n.dataset.goes <= down));
+  shots.forEach((n, i) => { n.classList.toggle('on', i === to); n.classList.toggle('off', i === from); n.getAnimations().forEach(a => a.cancel()); });
+  if (still.matches) return;
+  // the old print swings past close to your eyes, the new one arrives and settles on its tape
+  const near = (x, r) => ({ transform: `translate3d(${x}vw, 6vh, 0) rotate(${r}deg) scale(1.75)`, filter: 'blur(14px)', visibility: 'visible' });
+  const rest = r => ({ transform: `rotate(${r}deg)`, filter: 'blur(0)', visibility: 'visible' });
+  shots[from].animate([rest(0), near(-125 * d, -16 * d)], { duration: 640, easing: 'cubic-bezier(.5,0,.75,.6)' });
+  shots[to].animate([{ ...near(105 * d, 18 * d), easing: 'cubic-bezier(.2,.7,.3,1)' }, { ...rest(-5 * d), offset: .5 }, { ...rest(2.6 * d), offset: .7 }, { ...rest(-1.1 * d), offset: .86 }, rest(0)], { duration: 1350, delay: 60, easing: 'ease-in-out', fill: 'backwards' });
+}
+steps.forEach((n, i) => { n.inert = i > 0; });
+const marks = $$('.marks i'), onStep = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) go(marks.indexOf(e.target)); else if ($('.story').getBoundingClientRect().bottom < innerHeight / 2) go(5); }), { rootMargin: '-50% 0px -49.9%' });
+marks.forEach(m => onStep.observe(m));
+
+/* the last word of the film goes letter by letter */
+{
+  const g = $('#gone'), turn = [2, 7, 4, 0, 8, 3, 6, 1, 5, 9];
+  g.replaceChildren(...[...g.textContent].map((c, i) => { const n = el('span', { textContent: c }); n.style.setProperty('--i', turn[i]); return n; }));
+}
+
+/* everything that hangs from tape sways when the page moves, and comes to rest */
+if (!still.matches) {
+  const hung = new Map();
+  let on = false, y = scrollY, a = 0, v = 0, then = 0;
+  const tick = now => {
+    const dt = Math.max(.004, Math.min(.032, (now - then) / 1000)); then = now;
+    const pace = (scrollY - y) / dt; y = scrollY;
+    v += (-70 * a - 6.5 * v + Math.max(-90, Math.min(90, pace * .03))) * dt; a += v * dt;
+    hung.forEach((side, n) => { n.style.rotate = Math.abs(a) < .004 ? '' : `${(a * side).toFixed(3)}deg`; });
+    if (hung.size && !document.hidden) requestAnimationFrame(tick); else on = false;
+  };
+  const wake = () => { if (!on && hung.size) { on = true; y = scrollY; then = performance.now(); requestAnimationFrame(tick); } };
+  const hangs = $$('.hang');
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) hung.set(e.target, hangs.indexOf(e.target) % 2 ? -1 : 1); else { hung.delete(e.target); e.target.style.rotate = ''; } });
+    wake();
+  });
+  hangs.forEach(n => io.observe(n));
+  document.addEventListener('visibilitychange', wake);
+}
+
+/* the menu stands on the same wall as whatever is behind it */
+const room = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $('.nav').dataset.on = e.target.dataset.room; }), { rootMargin: '-32px 0px -95%' });
+$$('[data-room]').forEach(n => room.observe(n));
 
 const links = $$('.nav nav a'), seen = new IntersectionObserver(es => es.forEach(e => {
   const a = links.find(l => l.hash === '#' + e.target.id);
